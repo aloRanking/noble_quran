@@ -22,24 +22,72 @@ class AyahScreen extends StatelessWidget {
           return Center(child: CircularProgressIndicator());
         }
 
-        return ListView.builder(
+        return ListView.separated(
           itemCount: ayahController.ayahs.length,
           itemBuilder: (context, index) {
             final ayah = ayahController.ayahs[index];
-            return Card(
-              child: ListTile(
-                title: Text(ayah.fullArabic, textAlign: TextAlign.right, style: TextStyle(fontSize: 22)),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(ayah.fullTranslation, style: TextStyle(fontSize: 16)),
-                    SizedBox(height: 4),
-                    Text(ayah.fullTransliteration, style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic)),
-                  ],
-                ),
+            return Container(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Column(
+                children: [
+                 
+                 Row(
+                   children: [
+                     Container(
+                      alignment: Alignment.center,
+                      child: Text("${ayah.surah}:${ayah.ayah}", style: TextStyle(fontSize: 12, )),
+                      ),
+                   ],
+                 ),
+                 SizedBox(height: 8),
+                 Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                   children: [
+                     Expanded(child: Text(ayah.fullArabic,
+                     textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 16))),
+                   ],
+                 ),
+                  SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Expanded(child: Text(ayah.fullTransliteration,
+                        style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic))),
+                    ],),
+
+                  SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Expanded(child: Text(ayah.fullTranslation,
+                        style: TextStyle(fontSize: 12))),
+                    ],),
+
+
+                  //Text(" ${ayah.ayah}", style: TextStyle(fontSize: 12, )),
+              ]
               ),
             );
+            
+            
+            
+            
+            // Card(
+            //   child: ListTile(
+            //     title: Text(ayah.fullArabic, textAlign: TextAlign.right, style: TextStyle(fontSize: 22)),
+            //     subtitle: Column(
+            //       crossAxisAlignment: CrossAxisAlignment.start,
+            //       children: [
+            //         Text(ayah.fullTranslation, style: TextStyle(fontSize: 16)),
+            //         SizedBox(height: 4),
+            //         Text(ayah.fullTransliteration, style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic)),
+            //       ],
+            //     ),
+            //   ),
+            // );
           },
+          separatorBuilder: (context, index) => Divider(),
         );
       }),
     );

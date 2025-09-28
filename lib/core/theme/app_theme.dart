@@ -35,14 +35,35 @@ ThemePalette(background: Colors.black, text: Colors.white, accent: Colors.grey[4
     return ThemeData(
       brightness: brightness,
       scaffoldBackgroundColor: bgColor,
-      primaryColor: Colors.teal,
+      primaryColor: Colors.purple,
+      
       textTheme: TextTheme(
         bodyMedium: TextStyle(color: textColor),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: bgColor,
         foregroundColor: textColor,
+        titleTextStyle: TextStyle(
+          color: textColor,
+          fontSize: 16, fontWeight: FontWeight.w600)
+        
       ),
+      drawerTheme: DrawerThemeData(
+        backgroundColor: bgColor,
+      ),
+      iconTheme: IconThemeData(color: textColor),
+      listTileTheme: ListTileThemeData(textColor: textColor, iconColor: textColor
+    ),
+      dividerColor: textColor.withOpacity(0.3),
+     
+      dialogBackgroundColor: bgColor,
+      dialogTheme: DialogTheme(
+        backgroundColor: bgColor,
+        titleTextStyle: TextStyle(color: textColor, fontSize: 16, fontWeight: FontWeight.w600),
+        contentTextStyle: TextStyle(color: textColor, fontSize: 12),
+      ),
+     
+    
     );
   });
 

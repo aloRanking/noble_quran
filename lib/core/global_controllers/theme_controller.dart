@@ -1,20 +1,60 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:noble_quran/core/theme/app_theme.dart';
 
-
 class ThemeController extends GetxController {
   var theme = AppThemes.levels[0].obs;
 
+  var isAutoTheme = true.obs;
+  final sliderValue = 0.0.obs;
+  Timer? _timer;
   @override
   void onInit() {
     super.onInit();
-    updateThemeFromTime();
-    Future.doWhile(() async {
-      await Future.delayed(const Duration(minutes: 1));
-      updateThemeFromTime();
-      return true;
+    _initAutoTheme();
+
+    // Reactively toggle auto theme
+    ever(isAutoTheme, (bool enabled) {
+      if (enabled) {
+        _initAutoTheme();
+      } else {
+        _cancelTimer();
+      }
     });
+  }
+
+  @override
+  void onClose() {
+    _cancelTimer();
+    super.onClose();
+  }
+
+  void _initAutoTheme() {
+    updateThemeFromTime();
+    _timer = Timer.periodic(Duration(seconds: 30), (t) {
+      updateThemeFromTime();
+    });
+
+    //}
+  }
+  void _cancelTimer() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  void toggleAuto(bool status) {
+    isAutoTheme.value = status;
+  }
+
+  /// Manually set theme level
+  void setManualLevel(int index) {
+    if (index >= 0 && index < AppThemes.levels.length) {
+      theme.value = AppThemes.levels[index];
+      sliderValue.value = index.toDouble();
+      debugPrint('Theme Level $index');
+    }
   }
 
   void updateThemeFromTime() {
@@ -39,6 +79,7 @@ class ThemeController extends GetxController {
     }
 
     theme.value = AppThemes.levels[index];
+    sliderValue.value = index.toDouble();
     debugPrint("⏰ Time: $hour:$minute → Theme Level: $index");
   }
 }
