@@ -31,11 +31,13 @@ ThemePalette(background: Colors.black, text: Colors.white, accent: Colors.grey[4
     final brightness = index < 6 ? Brightness.light : Brightness.dark;
     final bgColor = Color.lerp(Colors.white, Colors.black, index / 11)!;
     final textColor = index < 6 ? Colors.black : Colors.white;
+    final primaryColor = index < 6 ? Colors.cyanAccent: Colors.purple;
 
     return ThemeData(
       brightness: brightness,
       scaffoldBackgroundColor: bgColor,
-      primaryColor: Colors.purple,
+      primaryColor: primaryColor,
+      
       
       textTheme: TextTheme(
         bodyMedium: TextStyle(color: textColor),
@@ -45,7 +47,7 @@ ThemePalette(background: Colors.black, text: Colors.white, accent: Colors.grey[4
         foregroundColor: textColor,
         titleTextStyle: TextStyle(
           color: textColor,
-          fontSize: 16, fontWeight: FontWeight.w600)
+          fontSize: 14, fontWeight: FontWeight.w600)
         
       ),
       drawerTheme: DrawerThemeData(
@@ -54,7 +56,7 @@ ThemePalette(background: Colors.black, text: Colors.white, accent: Colors.grey[4
       iconTheme: IconThemeData(color: textColor),
       listTileTheme: ListTileThemeData(textColor: textColor, iconColor: textColor
     ),
-      dividerColor: textColor.withOpacity(0.3),
+      dividerColor: textColor.withValues(alpha: .3),
      
       dialogBackgroundColor: bgColor,
       dialogTheme: DialogTheme(

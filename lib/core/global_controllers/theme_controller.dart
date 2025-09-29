@@ -54,6 +54,8 @@ class ThemeController extends GetxController {
       theme.value = AppThemes.levels[index];
       sliderValue.value = index.toDouble();
       debugPrint('Theme Level $index');
+      debugPrint(' Theme: ${theme.value}');
+    
     }
   }
 

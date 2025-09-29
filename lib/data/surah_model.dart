@@ -22,4 +22,14 @@ class Surah {
       english: json['english'],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'ayahCount': ayahCount,
+      'anglicised': anglicised,
+      'arabic': arabic,
+      'english': english,
+    };
+  }
 }

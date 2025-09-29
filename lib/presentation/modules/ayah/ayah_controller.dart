@@ -12,6 +12,7 @@ class AyahController extends GetxController {
   late String surahName;
   var ayahs = <Ayah>[].obs;
   var isLoadingAyahs = false.obs;
+  var isTranslated = false.obs;
 
   @override
   void onInit() {

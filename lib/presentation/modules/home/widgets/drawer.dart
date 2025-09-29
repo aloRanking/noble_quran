@@ -39,6 +39,7 @@ class AppDrawer extends StatelessWidget {
             leading: const Icon(Icons.settings),
             title: const Text('Settings'),
             onTap: () {
+              Navigator.of(context).pop();
               Get.to(()=>SettingsScreen());
             },
           ),
