@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:noble_quran/presentation/modules/prayerTimes/prayer_times.dart';
 import 'package:noble_quran/presentation/modules/settings/settings_screen.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -35,11 +36,20 @@ class AppDrawer extends StatelessWidget {
                 Navigator.of(context).pop();
               },
             ),
+            ListTile(
+              leading: Icon(Icons.access_time),
+              title: Text('Prayer times'),
+              onTap: () {
+                Get.back();//closes the drawer
+                Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => PrayerTimesScreen()));
+              },
+            ),
            ListTile(
             leading: const Icon(Icons.settings),
             title: const Text('Settings'),
             onTap: () {
-              Navigator.of(context).pop();
+              Navigator.of(context).pop();//closes the drawer
               Get.to(()=>SettingsScreen());
             },
           ),

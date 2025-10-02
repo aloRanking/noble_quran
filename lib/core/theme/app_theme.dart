@@ -56,10 +56,14 @@ ThemePalette(background: Colors.black, text: Colors.white, accent: Colors.grey[4
       iconTheme: IconThemeData(color: textColor),
       listTileTheme: ListTileThemeData(textColor: textColor, iconColor: textColor
     ),
-      dividerColor: textColor.withValues(alpha: .3),
      
-      dialogBackgroundColor: bgColor,
-      dialogTheme: DialogTheme(
+      dividerTheme: DividerThemeData(
+        color: textColor.withValues(alpha: .3),
+        thickness: 1,
+      ),
+     
+     
+      dialogTheme: DialogThemeData(
         backgroundColor: bgColor,
         titleTextStyle: TextStyle(color: textColor, fontSize: 16, fontWeight: FontWeight.w600),
         contentTextStyle: TextStyle(color: textColor, fontSize: 12),
