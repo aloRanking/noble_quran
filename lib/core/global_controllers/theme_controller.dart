@@ -10,6 +10,8 @@ class ThemeController extends GetxController {
   var isAutoTheme = true.obs;
   final sliderValue = 0.0.obs;
   Timer? _timer;
+
+  static ThemeController get instance => Get.find();
   @override
   void onInit() {
     super.onInit();

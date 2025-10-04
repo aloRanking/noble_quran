@@ -4,6 +4,8 @@ class Surah {
   final String anglicised;
   final String arabic;
   final String english;
+  final int? lastAyahRead;
+  final int juzNumber; 
 
   Surah({
     required this.id,
@@ -11,7 +13,28 @@ class Surah {
     required this.anglicised,
     required this.arabic,
     required this.english,
+    this.lastAyahRead,
+    required this.juzNumber,
   });
+
+Surah copyWith({
+  int? id,
+  int? ayahCount,
+  String? anglicised,
+  String? arabic,
+  String? english,
+  int? lastAyahRead,
+  int? juzNumber,
+}){
+  return Surah(id: id ?? this.id,
+   ayahCount: ayahCount??this.ayahCount, 
+   anglicised: anglicised ??this.anglicised,
+    arabic: arabic??this.arabic,
+     english: english??this.english,
+     lastAyahRead: lastAyahRead??this.lastAyahRead,
+     juzNumber: juzNumber??this.juzNumber);
+}
+
 
   factory Surah.fromJson(Map<String, dynamic> json) {
     return Surah(
@@ -20,6 +43,8 @@ class Surah {
       anglicised: json['anglicised'],
       arabic: json['arabic'],
       english: json['english'],
+      lastAyahRead: json['lastAyahRead'],
+      juzNumber: json['juzNumber']
     );
   }
 
@@ -30,6 +55,8 @@ class Surah {
       'anglicised': anglicised,
       'arabic': arabic,
       'english': english,
+      'lastAyahRead': lastAyahRead,
+      'juzNumber':juzNumber
     };
   }
 }

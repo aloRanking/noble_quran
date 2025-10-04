@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get/get_connect/http/src/utils/utils.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:noble_quran/core/global_controllers/theme_controller.dart';
 import 'package:noble_quran/core/utils/helper_methods.dart';
 import 'package:noble_quran/data/prayer_times_calculator.dart';
 import 'package:noble_quran/domain/services/location_service.dart';
@@ -15,11 +18,15 @@ class PrayerTimesScreen extends StatefulWidget {
 class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   Map<String, DateTime>? _prayerTimes;
   String countdownText = "";
-  String selectedDate = DateFormat('EE, d MMMM y').format(DateTime.now());
+  String selectedDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
   double latitude = 0.0;
   double longitude = 0.0;
   double timezoneOffset = 0.0;
   int dayCount = 1;
+  final ThemeController _themeController = Get.find();
+  final box = GetStorage();
+  Map<String, bool> prayerStatus = {};
+
 
   @override
   void initState() {
@@ -27,12 +34,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     _getPrayerTimes();
   }
 
-  Future<void> _getPrayerTimes() async {
+  
+ Future<void> _getPrayerTimes() async {
     final locationInfo = await LocationService.getUserLocation(context);
     if (locationInfo == null) return;
 
-    debugPrint(
-        "Location: ${locationInfo.latitude}, ${locationInfo.longitude}, Timezone Offset: ${locationInfo.timezoneOffset}");
     latitude = locationInfo.latitude;
     longitude = locationInfo.longitude;
     timezoneOffset = locationInfo.timezoneOffset;
@@ -43,14 +49,37 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       timezoneOffset: timezoneOffset,
     );
 
-    final times = calc.getPrayerTimes(DateTime.now());
+    final times = calc.getPrayerTimes(DateTime.parse(selectedDate));
 
     setState(() {
       _prayerTimes = times;
+      _loadPrayerStatus();
     });
 
-    debugPrint("Prayer Times: $_prayerTimes");
     _updateCountdown();
+  }
+
+  void _loadPrayerStatus() {
+    // Load saved prayer states for this date
+    prayerStatus = {};
+    if (_prayerTimes != null) {
+      for (var key in _prayerTimes!.keys) {
+        String storageKey = "${selectedDate}_$key";
+        prayerStatus[key] = box.read(storageKey) ?? false;
+      }
+    }
+  }
+
+  void _togglePrayer(String prayer, bool value) {
+    setState(() {
+      prayerStatus[prayer] = value;
+      String storageKey = "${selectedDate}_$prayer";
+      box.write(storageKey, value);
+    });
+  }
+
+  int _getCompletedCount() {
+    return prayerStatus.values.where((done) => done).length;
   }
 
   void _updateCountdown() {
@@ -72,12 +101,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   void _changeDate(int days) {
     final newDate = DateTime.now().add(Duration(days: days));
     setState(() {
-      selectedDate = DateFormat('EE, d MMMM y').format(newDate);
-      _prayerTimes = null; // Clear current times
+      selectedDate = DateFormat('yyyy-MM-dd').format(newDate);
+      _prayerTimes = null;
     });
-
-    // final locationInfo = LocationService.getUserLocation(context);
-    // if (locationInfo == null) return;
 
     final calc = PrayerTimesCalculator(
       latitude: latitude,
@@ -88,6 +114,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final times = calc.getPrayerTimes(newDate);
     setState(() {
       _prayerTimes = times;
+      _loadPrayerStatus(); // reset/load for the new date
     });
     _updateCountdown();
   }
@@ -100,6 +127,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     _changeDate(++dayCount);
   }
 
+ 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -109,12 +138,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ? const Center(child: CircularProgressIndicator())
             : Column(
                 children: [
-                 
                   Row(
                     children: [
-                       SizedBox(width: 16),
+                      SizedBox(width: 16),
                       Text(
-                        selectedDate,
+                        DateFormat('EE, d MMMM y').format(DateTime.parse(selectedDate)),
                         style: const TextStyle(
                             fontSize: 12, fontWeight: FontWeight.bold),
                       ),
@@ -133,105 +161,189 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       ),
                     ],
                   ),
-                  
-                  // Countdown
-
-                  
                   Expanded(
                     child: ListView(
                       children: [
-  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Row(children: [
-                      Container(
-                        height: 150,
-                        width: 200,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: getNextPrayer( _prayerTimes!)!=null? MainAxisAlignment.start:MainAxisAlignment.center,
-                          children: [
-                           
-                           if (getNextPrayer( _prayerTimes!)!=null)...[
-                             const Text(
-                              "Next",
-                              style: TextStyle(
-                                  fontSize: 10,
-                                  
-                                  fontWeight: FontWeight.w400),
-                            ),
-Text(
-                              getNextPrayer(_prayerTimes!)?.key ?? "N/A",
-                              style: const TextStyle(
-                                  fontSize: 14,
-                                  
-                                  fontWeight: FontWeight.w500),
-                            ),
-                            
-                            Text(
-                              DateFormat('hh:mm a').format(getNextPrayer(_prayerTimes!)!.value),
-                              style: const TextStyle(
-                                  fontSize: 18,
-                                  
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              countdownText,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  fontSize: 10,
-                                  
-                                  fontWeight: FontWeight.w400),
-                            ),
-                           ]else
-                           Center(
-                            child: Text(
-                              countdownText,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  fontSize: 16,
-                                  
-                                  fontWeight: FontWeight.w500),
-                            ),
-                           )
-                            
-                            
-                          ],
-                        ),
-                        
-                      )
-                      
-                    
-                    ],),
-                  ),
+                        //next prayer and progreessbar for prayed salah
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  height: 150,
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: _themeController
+                                        .theme.value.primaryColor,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment:
+                                        getNextPrayer(_prayerTimes!) != null
+                                            ? MainAxisAlignment.start
+                                            : MainAxisAlignment.center,
+                                    children: [
+                                      if (getNextPrayer(_prayerTimes!) !=
+                                          null) ...[
+                                        const Text(
+                                          "Next",
+                                          style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w400),
+                                        ),
+                                        Text(
+                                          getNextPrayer(_prayerTimes!)?.key ??
+                                              "N/A",
+                                          style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500),
+                                        ),
+                                        Text(
+                                          DateFormat('hh:mm a').format(
+                                              getNextPrayer(_prayerTimes!)!
+                                                  .value),
+                                          style: const TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold),
+                                        ),
+                                        SizedBox(height: 10,),
+                                        Text(
+                                          countdownText,
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w400),
+                                        ),
+                                      ] else
+                                        Center(
+                                          child: Text(
+                                            countdownText,
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500),
+                                          ),
+                                        )
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                width: 8,
+                              ),
+                              Expanded(
+                                child: Container(
+                                  height: 150,
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color:_themeController
+                                              .theme.value.primaryColor ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      CircularProgressIndicator(
+                                        value: _getCompletedCount() / 5,
+                                        strokeWidth: 12,
+                                        backgroundColor: Colors.black54,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                          _themeController
+                                              .theme.value.primaryColor,
+                                        ),
+                                      ),
+                                      Center(
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                               "${_getCompletedCount()}/5",
+                                              style: const TextStyle(
+                                                  fontSize: 18,
+                                                  fontWeight: FontWeight.bold),
+                                            ),
+                                            Text(
+                                              "prayed",
+                                              style: const TextStyle(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w500),
+                                            ),
 
-                  ListView(
-                    physics: NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    children: _prayerTimes!.entries.map((entry) {
-                      return ListTile(
-                        title: Text(entry.key),
-                        trailing: Text(
-  DateFormat('hh:mm a').format(entry.value), 
-  style: const TextStyle(fontWeight: FontWeight.w500),
-),
-                      );
-                    }).toList(),
-                  ),
-                     
-
-                       
-                      ],
-                    ),
-                  ),
-                ],
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+SizedBox(height: 20,),
+                        ListView(
+  physics: const NeverScrollableScrollPhysics(),
+  shrinkWrap: true,
+  padding: EdgeInsets.symmetric(horizontal: 16),
+  children: _prayerTimes!.entries.map((entry) {
+    final isChecked = prayerStatus[entry.key] ?? false;
+    return GestureDetector(
+      onTap: () => _togglePrayer(entry.key, !isChecked),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        margin: const EdgeInsets.only(bottom: 6),
+        decoration: BoxDecoration(
+          color: isChecked
+              ? _themeController.theme.value.primaryColor
+              :null,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            
+            Checkbox(
+              value: isChecked,
+              onChanged: (val) {
+                if (val != null) _togglePrayer(entry.key, val);
+              },
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
               ),
+             
+            ),
+
+            
+            Expanded(
+              child: Text(
+                entry.key,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+
+            
+            Text(
+              DateFormat('hh:mm a').format(entry.value),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }).toList(),
+
+                  ),
+                ],
+              
+      ),
+                )])));
   }
 }

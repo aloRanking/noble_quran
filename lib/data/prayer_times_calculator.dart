@@ -52,7 +52,7 @@ class PrayerTimesCalculator {
 
     return {
       'Fajr': _time(date, fajr),
-      'Sunrise': _time(date, sunrise),
+      //'Sunrise': _time(date, sunrise),
       'Dhuhr': _time(date, noon),
       'Asr': _time(date, asr),
       'Maghrib': _time(date, sunset),

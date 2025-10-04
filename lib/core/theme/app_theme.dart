@@ -31,7 +31,7 @@ ThemePalette(background: Colors.black, text: Colors.white, accent: Colors.grey[4
     final brightness = index < 6 ? Brightness.light : Brightness.dark;
     final bgColor = Color.lerp(Colors.white, Colors.black, index / 11)!;
     final textColor = index < 6 ? Colors.black : Colors.white;
-    final primaryColor = index < 6 ? Colors.cyanAccent: Colors.purple;
+    final primaryColor = index < 6 ? Colors.amber[200]: Colors.purple;
 
     return ThemeData(
       brightness: brightness,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:noble_quran/core/global_controllers/theme_controller.dart';
+import 'package:noble_quran/core/utils/enums.dart';
 import 'package:noble_quran/data/surah_model.dart';
 import 'package:noble_quran/presentation/modules/ayah/ayah_screen.dart';
 import 'package:noble_quran/presentation/modules/home/widgets/drawer.dart';
@@ -27,14 +28,22 @@ class SurahScreen extends StatelessWidget {
       ),
       drawer: AppDrawer(),
       body: Obx(() {
+
+        final juzMap = quranController.juzSurahs;
+        final last5readSurahs =quranController.last5readSurahs;
+
+
         if (quranController.isLoading.value) {
           return Center(child: CircularProgressIndicator());
         }
 
-        return Column(
-          children: [
-            if (quranController.last5readSurahs.isNotEmpty) ...[
-              SizedBox(
+        return CustomScrollView(
+          slivers: [
+
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  SizedBox(
                 height: 8,
               ),
               Row(
@@ -43,7 +52,7 @@ class SurahScreen extends StatelessWidget {
                     width: 16,
                   ),
                   Text(
-                    'Last ${quranController.last5readSurahs.length} reads',
+                    'Last ${last5readSurahs.length} reads',
                     style: TextStyle(fontSize: 10),
                   ),
                 ],
@@ -57,24 +66,22 @@ class SurahScreen extends StatelessWidget {
                     },
                     itemCount: quranController.last5readSurahs.length,
                     itemBuilder: (context, index) {
-                      var surah = quranController.last5readSurahs[index];
+                      var surah = last5readSurahs[index];
+                      final lastReadAyah =
+                          quranController.getLastReadAyahForSurah(surah.id);
 
                       return GestureDetector(
-                        onTap:() async{
-                          Get.to(() => AyahScreen(), arguments: {
-                        'surahId': surah.id,
-                        'surahName': surah.anglicised,
-                      });
+                        onTap: () async {
+                          Get.to(() => AyahScreen(), arguments: surah);
 
-                      quranController.addToLastRead(surah);
-                      
+                          //quranController.addToLastRead(surah);
                         },
                         child: Container(
                           width: Get.width - 20,
-                          margin:
-                              EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          margin: EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 12),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(16),
                             color: themeController.theme.value.primaryColor,
@@ -90,9 +97,19 @@ class SurahScreen extends StatelessWidget {
                               SizedBox(
                                 height: 4,
                               ),
-                              Text(
-                                'Ayah No 1',
-                                style: TextStyle(fontSize: 11),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Ayah ${lastReadAyah!['ayahNumber']}',
+                                    style: TextStyle(fontSize: 11),
+                                  ),
+                                  Text(
+                                    'Continue reading ▶︎',
+                                    style: TextStyle(fontSize: 11),
+                                  )
+                                ],
                               ),
                             ],
                           ),
@@ -101,7 +118,7 @@ class SurahScreen extends StatelessWidget {
                     }),
               ),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                ...List.generate(quranController.last5readSurahs.length,
+                ...List.generate(last5readSurahs.length,
                     (index) {
                   return Container(
                     height: 8,
@@ -116,87 +133,233 @@ class SurahScreen extends StatelessWidget {
                   );
                 }),
               ])
-            ],
-            Expanded(
-              child: ListView.separated(
-                itemCount: quranController.surahs.length,
-                itemBuilder: (context, index) {
-                  final surah = quranController.surahs[index];
-                  return InkWell(
-                    onTap: () {
-                      Get.to(() => AyahScreen(), arguments: {
-                        'surahId': surah.id,
-                        'surahName': surah.anglicised,
-                      });
-                      quranController.addToLastRead(surah);
-                    },
-                    child: Container(
-                      padding: EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          Container(
-                            height: 25,
-                            width: 25,
-                            padding: EdgeInsets.all(2),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: themeController.theme.value.primaryColor,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              "${surah.id}",
-                              style: TextStyle(
-                                fontSize: 10,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  surah.anglicised,
-                                  style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600),
-                                ),
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        surah.english,
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      "(${surah.ayahCount} Ayahs)",
-                                      style: TextStyle(fontSize: 9),
-                                    ),
-                                  ],
-                                )
-                              ],
-                            ),
-                          ),
-                          Text(
-                            surah.arabic,
-                            style: TextStyle(
-                                fontSize: 14, fontStyle: FontStyle.italic),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-                separatorBuilder: (context, index) => Divider(),
+
+                ],
               ),
             ),
+
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: MyQuranHeaderDelegate()),
+
+              if(quranController.selectedTab.value==HomePageTab.surahs)...[
+                SliverList.separated(
+                 itemCount: quranController.surahs.length,
+                  itemBuilder: (context, index) {
+                    final surah = quranController.surahs[index];
+                    return InkWell(
+                      onTap: () {
+                        Get.to(
+                          () => AyahScreen(),
+                          arguments: surah,
+                        );
+                        
+                      },
+                      child: SurahTileWidget( surah: surah),
+                    );
+                  },
+                  separatorBuilder: (context, index) => Divider(),)
+              ]else...[
+                SliverList.builder(
+                  itemCount: juzMap.length,
+                            itemBuilder: (context, index) {
+                              final juzNumber = juzMap.keys.elementAt(index);
+                              final surahs = juzMap[juzNumber]!;
+                  
+                              return ExpansionTile(
+                                initiallyExpanded: true,
+                  title: Text("Juz $juzNumber",
+                  style: TextStyle(
+                    fontSize: 11
+                  ),),
+                  children: surahs.map((surah) {
+                    return InkWell(
+                          onTap: () {
+                            Get.to(
+                              () => AyahScreen(),
+                              arguments: surah,
+                            );
+                            
+                          },
+                          child: SurahTileWidget( surah: surah),
+                          );
+                  }).toList());})
+                              
+
+              ]
+
+
           ],
+
         );
+      
       }),
+    );
+  }
+}
+
+class MyQuranHeaderDelegate extends SliverPersistentHeaderDelegate {
+   final ThemeController themeController = Get.find();
+    final SurahController quranController = Get.find();
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Column(
+      children: [
+        Container(
+          color: themeController.theme.value.scaffoldBackgroundColor,
+          child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                    
+                        Text('Al-Quran',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600
+                        ),),
+                    
+                        Container(
+                          //height: 50,
+                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: themeController.theme.value.primaryColor.withValues(alpha: 0.3)
+                          ),
+                          child: Row(
+                            children: [
+                              InkWell(
+                                onTap: (){
+                                  quranController.selectedTab.value = HomePageTab.surahs;
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(vertical: 2, horizontal: 3),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(16),
+                                    color:quranController.selectedTab.value==HomePageTab.surahs?
+                                     themeController.theme.value.primaryColor:null 
+                                  ),
+                                  child: Text('Surahs',
+                                  style: TextStyle(
+                                    fontSize: 10
+                                  ),)),
+                              ),
+                                SizedBox(width: 5,),
+                                InkWell(
+                                  onTap: (){
+                                   
+                                  quranController.selectedTab.value = HomePageTab.juz;
+                              
+                                  },
+                                  child: Container(
+                                  padding: EdgeInsets.symmetric(vertical: 2, horizontal: 3),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(16),
+                                    color:quranController.selectedTab.value==HomePageTab.juz?
+                                     themeController.theme.value.primaryColor:null 
+                                  ),
+                                  child: Text(' Juz ',
+                                  style: TextStyle(
+                                    fontSize: 10
+                                  ),)),
+                                ),
+                            ],
+                          ),
+                        )
+                    
+                      ],
+                    ),
+                  ),
+        ),
+      ],
+    );
+            
+  }
+
+  @override
+  
+  double get maxExtent => 50;
+
+  @override
+  
+  double get minExtent => 50;
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    return true;
+  }
+}
+
+class SurahTileWidget extends StatelessWidget {
+   SurahTileWidget({
+    super.key,
+    
+    required this.surah,
+  });
+
+  final ThemeController themeController = Get.find();
+  final Surah surah;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            height: 25,
+            width: 25,
+            padding: EdgeInsets.all(2),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: themeController.theme.value.primaryColor,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              "${surah.id}",
+              style: TextStyle(
+                fontSize: 10,
+              ),
+            ),
+          ),
+          SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  surah.anglicised,
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        surah.english,
+                        style: TextStyle(
+                          fontSize: 10,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 4),
+                    Text(
+                      "(${surah.ayahCount} Ayahs)",
+                      style: TextStyle(fontSize: 9),
+                    ),
+                  ],
+                )
+              ],
+            ),
+          ),
+          Text(
+            surah.arabic,
+            style: TextStyle(
+                fontSize: 14, fontStyle: FontStyle.italic),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -283,11 +446,11 @@ class SurahSearchDelegate extends SearchDelegate {
           trailing:
               Text(surah.arabic, style: TextStyle(fontStyle: FontStyle.italic)),
           onTap: () {
-            Get.to(() => AyahScreen(), arguments: {
-              'surahId': surah.id,
-              'surahName': surah.anglicised,
-            });
-            quranController.addToLastRead(surah);
+            Get.to(
+              () => AyahScreen(),
+              arguments: surah,
+            );
+            //quranController.saveLastRead(surah:surah, ayahNumber: 0);
           },
         );
       },

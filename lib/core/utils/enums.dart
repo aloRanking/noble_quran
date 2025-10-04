@@ -1,0 +1,1 @@
+enum HomePageTab {surahs, juz}
