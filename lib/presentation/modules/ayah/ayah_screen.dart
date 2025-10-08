@@ -59,7 +59,7 @@ class AyahScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Expanded(
-                          child: Text(ayah.fullArabic,
+                          child: SelectableText(ayah.fullArabic,
                               textAlign: TextAlign.right,
                               style: TextStyle(fontSize: 16))),
                     ],
@@ -69,7 +69,7 @@ class AyahScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Expanded(
-                          child: Text(ayah.fullTransliteration,
+                          child: SelectableText(ayah.fullTransliteration,
                               style: TextStyle(
                                   fontSize: 12, fontStyle: FontStyle.italic))),
                     ],
@@ -86,7 +86,7 @@ class AyahScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: SelectableText(
                                     ayah.fullTranslation,
                                     style: const TextStyle(fontSize: 12),
                                   ),
