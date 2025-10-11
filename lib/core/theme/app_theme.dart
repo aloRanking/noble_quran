@@ -69,6 +69,9 @@ ThemePalette(background: Colors.black, text: Colors.white, accent: Colors.grey[4
         contentTextStyle: TextStyle(color: textColor, fontSize: 12),
       ),
      
+     bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: bgColor
+     )
     
     );
   });

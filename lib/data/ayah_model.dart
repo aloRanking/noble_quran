@@ -22,7 +22,7 @@ class Word {
 }
 
 class Ayah {
-  final int ayah;
+  final int ayahNumber;
   final int surah;
   final String fullArabic;
   final String fullTranslation;
@@ -30,7 +30,7 @@ class Ayah {
   final List<Word> words;
 
   Ayah({
-    required this.ayah,
+    required this.ayahNumber,
     required this.surah,
     required this.fullArabic,
     required this.fullTranslation,
@@ -44,7 +44,7 @@ class Ayah {
         .toList();
 
     return Ayah(
-      ayah: json['meta']['ayah'],
+      ayahNumber: json['meta']['ayah'],
       surah: json['meta']['surah'],
       fullArabic: json['fullArabic'],
       fullTranslation: json['fullTranslation'],
