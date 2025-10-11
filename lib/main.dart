@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:noble_quran/core/global_controllers/bookmark_controller.dart';
 import 'package:noble_quran/core/global_controllers/theme_controller.dart';
 import 'package:noble_quran/presentation/modules/home/surah_screen.dart';
 
 Future<void> main() async{
   Get.put(ThemeController());
+ 
   await GetStorage.init();
+   Get.put(BookmarkController());
   runApp(const MyApp());
 }
 

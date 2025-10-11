@@ -4,12 +4,13 @@ import 'package:noble_quran/core/global_controllers/theme_controller.dart';
 import 'package:noble_quran/core/utils/enums.dart';
 import 'package:noble_quran/data/surah_model.dart';
 import 'package:noble_quran/presentation/modules/ayah/ayah_screen.dart';
+import 'package:noble_quran/presentation/modules/bookmark/bookmark_screen.dart';
 import 'package:noble_quran/presentation/modules/home/widgets/drawer.dart';
 
 import 'controller/surah_controller.dart';
 
 class SurahScreen extends StatelessWidget {
-  final SurahController quranController = Get.put(SurahController());
+  final QuranController quranController = Get.put(QuranController());
   final ThemeController themeController = Get.find();
   var currentIndex = 0.obs;
 
@@ -23,7 +24,12 @@ class SurahScreen extends StatelessWidget {
               onPressed: () {
                 showSearch(context: context, delegate: SurahSearchDelegate());
               },
-              icon: Icon(Icons.search))
+              icon: Icon(Icons.search)),
+
+              IconButton(onPressed: (){
+                Get.to(() => const BookmarkScreen());
+
+              }, icon: Icon(Icons.bookmark_border))
         ],
       ),
       drawer: AppDrawer(),
@@ -200,7 +206,7 @@ class SurahScreen extends StatelessWidget {
 
 class MyQuranHeaderDelegate extends SliverPersistentHeaderDelegate {
    final ThemeController themeController = Get.find();
-    final SurahController quranController = Get.find();
+    final QuranController quranController = Get.find();
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Column(
@@ -365,7 +371,7 @@ class SurahTileWidget extends StatelessWidget {
 }
 
 class SurahSearchDelegate extends SearchDelegate {
-  final SurahController quranController = Get.find<SurahController>();
+  final QuranController quranController = Get.find<QuranController>();
 
   @override
   String get searchFieldLabel => "Search Surah...";

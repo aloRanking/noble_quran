@@ -9,22 +9,23 @@ import 'package:noble_quran/data/juz_mapping.dart';
 import 'package:noble_quran/data/surah_model.dart';
 
 
-class SurahController extends GetxController {
+class QuranController extends GetxController {
+  final box = GetStorage();
   var surahs = <Surah>[].obs;
   var isLoading = true.obs;
   var selectedTab = HomePageTab.surahs.obs;
-
   var ayahs = <Ayah>[].obs;
   var isLoadingAyahs = false.obs;
   var last5readSurahs = <Surah>[].obs;
   final lastReadAyah = <String, dynamic>{}.obs;
   final lastReadAyahs = <int, Map<String, dynamic>>{}.obs;
   final juzSurahs = <int, List<Surah>>{}.obs;
+  final bookmarks = <String, dynamic>{}.obs;
+  final highlights = <String, String>{}.obs; // key = "surahId:ayahId", value = color hex
+  final tags = <String, List<String>>{}.obs; // key = "surahId:ayahId"
 
-  
-  final box = GetStorage();
 
-  static  SurahController  get instance => Get.find();
+  static  QuranController  get instance => Get.find();
 
   @override
   void onInit() {
@@ -147,6 +148,39 @@ void loadJuzData(List<Surah> allSurahs) {
   Map<String, dynamic>? getLastReadAyahForSurah(int surahId) {
     return lastReadAyahs[surahId];
   }
+
+
+  void addTag(int surahId, int ayahNumber, String tag) {
+  final key = "$surahId:$ayahNumber";
+  final list = tags[key] ?? [];
+  if (!list.contains(tag)) list.add(tag);
+  tags[key] = list;
+  box.write('tags', tags);
+}
+
+void toggleHighlight(int surahId, int ayahNumber, String color) {
+  final key = "$surahId:$ayahNumber";
+  if (highlights.containsKey(key)) {
+    highlights.remove(key);
+  } else {
+    highlights[key] = color;
+  }
+  box.write('highlights', highlights);
+}
+
+void toggleBookmark(int surahId, int ayahNumber) {
+  final key = "$surahId:$ayahNumber";
+  if (bookmarks.containsKey(key)) {
+    bookmarks.remove(key);
+  } else {
+    bookmarks[key] = {
+      'surahId': surahId,
+      'ayahNumber': ayahNumber,
+      'timestamp': DateTime.now().toIso8601String(),
+    };
+  }
+  box.write('bookmarks', bookmarks);
+}
  
 
 
